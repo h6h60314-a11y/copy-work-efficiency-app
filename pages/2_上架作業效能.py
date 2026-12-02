@@ -104,8 +104,8 @@ INPUT_USER_CANDIDATES = ["記錄輸入人", "記錄輸入者", "建立人", "輸
 REV_DT_CANDIDATES = ["修訂日期", "修訂時間", "修訂日", "異動時間", "修改時間"]
 
 TARGET_EFF_DEFAULTS = {
-    "低空": 13,
-    "高空": 8,
+    "低空": 17,
+    "高空": 11,
 }
 IDLE_MIN_THRESHOLD_DEFAULT = 10
 
