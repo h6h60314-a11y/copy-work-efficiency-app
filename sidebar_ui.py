@@ -13,8 +13,8 @@ SIDEBAR_SCALE = 1.22
 
 # Change these numbers when you want to adjust each sidebar text level.
 ROOT_TEXT_SIZE = 18
-SECTION_TEXT_SIZE = 19
-CHILD_TEXT_SIZE = 18
+SECTION_TEXT_SIZE = 17
+CHILD_TEXT_SIZE = 16
 
 ROOT_ICON_SIZE = 23
 SECTION_ICON_SIZE = 24
