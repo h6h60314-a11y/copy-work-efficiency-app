@@ -162,6 +162,17 @@ def render_sidebar(grouped_pages: Sequence) -> None:
         "section[data-testid='stSidebar'] [class*='st-key-original_child_'] [data-testid='stPageLink'] a{gap:10px;padding:5px 4px!important;}",
         f"section[data-testid='stSidebar'] [class*='st-key-original_child_'] [data-testid='stPageLink'] p{{font-size:{CHILD_TEXT_SIZE}px!important;font-weight:850!important;}}",
         *[f"section[data-testid='stSidebar'] [class*='st-key-original_{level}_'] [data-testid='stPageLink'] a > span:first-child{{font-size:{size}px!important;flex-shrink:0;min-width:{size+4}px;}}" for level,size in (("root",ROOT_ICON_SIZE),("section",SECTION_ICON_SIZE),("child",CHILD_ICON_SIZE))],
+        # Allow long labels to wrap instead of clipping inside native links.
+        "section[data-testid='stSidebar']{min-width:min(340px, 90vw)!important;}",
+        "section[data-testid='stSidebar'] .brand-text{min-width:0;white-space:normal!important;overflow-wrap:anywhere;}",
+        "section[data-testid='stSidebar'] .brand-logo{flex-shrink:0;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink']{min-width:0!important;max-width:100%!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a{width:100%!important;min-width:0!important;box-sizing:border-box;white-space:normal!important;height:auto!important;overflow:visible!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a [data-testid='stMarkdownContainer']{min-width:0!important;flex:1 1 0%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a p{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a > div{min-width:0!important;white-space:normal!important;overflow:visible!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a span{white-space:normal!important;text-overflow:clip!important;}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_root_'] [data-testid='stPageLink'] p{color:#fff!important;}",
         "</style>",
     ]
 
