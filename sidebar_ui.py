@@ -5,7 +5,7 @@ from typing import Sequence
 
 import streamlit as st
 
-from nav_config import PageSpec
+from nav_config import PageSpec, SectionSpec
 
 
 BRAND_GREEN = "#1DA539"
@@ -121,46 +121,71 @@ BRAND_IMAGE_DATA_URI = (
 
 
 def render_sidebar(grouped_pages: Sequence) -> None:
-    # Native navigation retains the Streamlit session. No HTML href links.
-    css = f"""
-    <style>
-    section[data-testid='stSidebar'] {{background:#f8fafc!important;border-right:1px solid rgba(15,23,42,.10)!important;}}
-    section[data-testid='stSidebar'] * {{font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif;}}
-    section[data-testid='stSidebar'] [data-testid='stSidebarContent'] {{padding:4px 26px 30px 26px!important;}}
-    .sidebar-scale-shell {{zoom:{SIDEBAR_SCALE};padding-top:14px;}}
-    .brand-block {{display:flex;align-items:center;gap:16px;margin:0 0 22px 0;}}
-    .brand-logo {{width:58px;height:58px;object-fit:contain;display:block;filter:drop-shadow(0 3px 4px rgba(29,165,57,.18));}}
-    .brand-text {{display:flex;flex-direction:column;gap:6px;color:#0f172a;white-space:nowrap;}}
-    .brand-kicker {{font-size:15px;font-weight:900;line-height:1.05;color:#334155;}}
-    .brand-title {{font-size:25px;font-weight:950;line-height:1.05;color:#0f172a;letter-spacing:.3px;}}
-    .brand-subtitle {{font-size:16px;font-weight:900;line-height:1.05;color:#334155;}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_'] [data-testid='stPageLink'] a {{border-radius:8px;line-height:1.22;color:#0f172a;}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_'] [data-testid='stPageLink'] a:hover {{background:rgba(29,165,57,.08);}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_root_'] [data-testid='stPageLink'] a {{background:linear-gradient(180deg,#39B54A,#2F9E44)!important;color:white!important;padding:9px 14px;box-shadow:0 8px 16px rgba(29,165,57,.22);}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_root_'] [data-testid='stPageLink'] p {{color:white!important;font-size:{ROOT_TEXT_SIZE}px!important;font-weight:900!important;}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_section_'] [data-testid='stPageLink'] p {{font-size:{SECTION_TEXT_SIZE}px!important;font-weight:950!important;color:#0f172a;}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_child_'] [data-testid='stPageLink'] {{padding-left:26px;}}
-    section[data-testid='stSidebar'] [class*='st-key-nav_child_'] [data-testid='stPageLink'] p {{font-size:{CHILD_TEXT_SIZE}px!important;font-weight:850!important;color:#0f172a;}}
-    section[data-testid='stSidebar'] [data-testid='stPageLink'] a[aria-current='page'] {{outline:1px solid {BRAND_GREEN};}}
-    </style>
-    """
-    brand = f"""
-    <div class="sidebar-scale-shell"><div class="brand-block">
-      <img class="brand-logo" src="{BRAND_IMAGE_DATA_URI}" alt="brand logo">
-      <div class="brand-text">
-        <div class="brand-kicker">{escape(BRAND_KICKER)}</div>
-        <div class="brand-title">{escape(BRAND_TITLE)}</div>
-        <div class="brand-subtitle">{escape(BRAND_SUBTITLE)}</div>
-      </div>
-    </div></div>
-    """
+    css = [
+        "<style>",
+        f":root{{--brand-green:{BRAND_GREEN};--sidebar-scale:{SIDEBAR_SCALE};}}",
+        "section[data-testid='stSidebar']{background:#f8fafc!important;border-right:1px solid rgba(15,23,42,.10)!important;}",
+        "section[data-testid='stSidebar'] *{font-family:'Noto Sans TC','Microsoft JhengHei',Arial,sans-serif!important;}",
+        "section[data-testid='stSidebar'] [data-testid='stSidebarContent']{padding:4px 26px 30px 26px!important;}",
+        "section[data-testid='stSidebar'] div[data-testid='stMarkdown']{margin:0!important;}",
+        ".sidebar-scale-shell{zoom:var(--sidebar-scale);padding-top:14px;}",
+        ".brand-block{display:flex;align-items:center;gap:16px;margin:0 0 22px 0;padding:0;background:transparent;border:0;box-shadow:none;}",
+        ".brand-logo{width:58px;height:58px;object-fit:contain;display:block;filter:drop-shadow(0 3px 4px rgba(29,165,57,.18));}",
+        ".brand-text{display:flex;flex-direction:column;gap:6px;color:#0f172a;white-space:nowrap;}",
+        ".brand-kicker{font-size:15px;font-weight:900;line-height:1.05;color:#334155;}",
+        ".brand-title{font-size:25px;font-weight:950;line-height:1.05;color:#0f172a;letter-spacing:.3px;}",
+        ".brand-subtitle{font-size:16px;font-weight:900;line-height:1.05;color:#334155;}",
+        ".nav-list{display:flex;flex-direction:column;gap:0;}",
+        ".nav-link{display:flex;align-items:center;text-decoration:none!important;color:#0f172a!important;border-radius:8px;line-height:1.22!important;}",
+        ".nav-link:hover{background:rgba(29,165,57,.08);}",
+        ".nav-root{gap:10px;margin:0 0 25px 0;padding:9px 14px;background:linear-gradient(180deg,#39B54A,#2F9E44)!important;color:#fff!important;box-shadow:0 8px 16px rgba(29,165,57,.22);}",
+        ".nav-root .nav-text,.nav-root .nav-icon{color:#fff!important;}",
+        ".nav-section{gap:10px;margin:23px 0 13px 0;padding:5px 0;font-weight:950!important;}",
+        ".nav-child{gap:10px;margin:0 0 13px 30px;padding:5px 4px;font-weight:850!important;}",
+        ".nav-root .nav-text{font-weight:900!important;}",
+        ".nav-section .nav-text{font-weight:950!important;}",
+        ".nav-child .nav-text{font-weight:850!important;}",
+        ".nav-icon{display:inline-flex;justify-content:center;align-items:center;line-height:1;flex:0 0 auto;}",
+        # Native links use the original visual values; scope overrides to the menu.
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stVerticalBlock']{gap:0!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a{display:flex;align-items:center;text-decoration:none!important;border-radius:8px;line-height:1.22!important;color:#0f172a!important;background:transparent;min-height:0!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] a:hover{background:rgba(29,165,57,.08)!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav [data-testid='stPageLink'] p{margin:0!important;line-height:1.22!important;color:inherit!important;}",
+        "section[data-testid='stSidebar'] .st-key-original_nav{zoom:var(--sidebar-scale);}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_root_'] [data-testid='stPageLink']{margin:0 0 25px 0!important;}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_root_'] [data-testid='stPageLink'] a{gap:10px;padding:9px 14px!important;background:linear-gradient(180deg,#39B54A,#2F9E44)!important;color:#fff!important;box-shadow:0 8px 16px rgba(29,165,57,.22);}",
+        f"section[data-testid='stSidebar'] [class*='st-key-original_root_'] [data-testid='stPageLink'] p{{font-size:{ROOT_TEXT_SIZE}px!important;font-weight:900!important;}}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_section_'] [data-testid='stPageLink']{margin:23px 0 13px 0!important;}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_section_'] [data-testid='stPageLink'] a{gap:10px;padding:5px 0!important;}",
+        f"section[data-testid='stSidebar'] [class*='st-key-original_section_'] [data-testid='stPageLink'] p{{font-size:{SECTION_TEXT_SIZE}px!important;font-weight:950!important;}}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_child_'] [data-testid='stPageLink']{margin:0 0 13px 30px!important;width:calc(100% - 30px)!important;}",
+        "section[data-testid='stSidebar'] [class*='st-key-original_child_'] [data-testid='stPageLink'] a{gap:10px;padding:5px 4px!important;}",
+        f"section[data-testid='stSidebar'] [class*='st-key-original_child_'] [data-testid='stPageLink'] p{{font-size:{CHILD_TEXT_SIZE}px!important;font-weight:850!important;}}",
+        *[f"section[data-testid='stSidebar'] [class*='st-key-original_{level}_'] [data-testid='stPageLink'] a > span:first-child{{font-size:{size}px!important;flex-shrink:0;min-width:{size+4}px;}}" for level,size in (("root",ROOT_ICON_SIZE),("section",SECTION_ICON_SIZE),("child",CHILD_ICON_SIZE))],
+        "</style>",
+    ]
+
+    links = [
+        '<div class="sidebar-scale-shell">',
+        f'<div class="brand-block" aria-label="{escape(BRAND_KICKER)} {escape(BRAND_TITLE)} {escape(BRAND_SUBTITLE)}">',
+        f'<img class="brand-logo" src="{BRAND_IMAGE_DATA_URI}" alt="brand logo">',
+        '<div class="brand-text">',
+        f'<div class="brand-kicker">{escape(BRAND_KICKER)}</div>',
+        f'<div class="brand-title">{escape(BRAND_TITLE)}</div>',
+        f'<div class="brand-subtitle">{escape(BRAND_SUBTITLE)}</div>',
+        "</div>",
+        "</div>",
+        "</div>",
+    ]
+
     with st.sidebar:
-        st.markdown(css + brand, unsafe_allow_html=True)
-        for i, (section_title, pages) in enumerate(grouped_pages):
-            for j, (spec, page, original_index) in enumerate(pages):
-                level = "root" if not section_title else ("section" if original_index == 0 else "child")
-                with st.container(key=f"nav_{level}_{i}_{j}"):
-                    kwargs = {"label": spec.title}
-                    if spec.icon:
-                        kwargs["icon"] = spec.icon
-                    st.page_link(page, **kwargs)
+        st.markdown("\n".join(css + links), unsafe_allow_html=True)
+        with st.container(key="original_nav"):
+            for section_index, (section_title, pages) in enumerate(grouped_pages):
+                for spec, page, original_index in pages:
+                    level = "root" if not section_title else ("section" if original_index == 0 else "child")
+                    with st.container(key=f"original_{level}_{section_index}_{original_index}"):
+                        kwargs = {"label": spec.title, "use_container_width": True}
+                        if spec.icon:
+                            kwargs["icon"] = spec.icon
+                        st.page_link(page, **kwargs)
