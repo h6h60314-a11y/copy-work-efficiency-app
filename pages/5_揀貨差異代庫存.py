@@ -226,6 +226,13 @@ def process_one_short(
         main_exp = row["效期"]
 
         sub = stock_filtered[stock_filtered["商品號"] == product].copy()
+        # 近效優先：效期由早至晚，相同效期依儲位排序，空白效期置於最後
+        sub = sub.sort_values(
+            by=["商品效期", "儲位"],
+            ascending=[True, True],
+            na_position="last",
+            kind="stable",
+        )
         # 你原本沒有強制庫存效期==主效期，只是在後面做「效期一致綠底」
         # 這裡保留：全部可用庫存都列
         pairs = list(zip(sub["儲位"].astype(str).tolist(), sub["商品效期"].astype(str).tolist()))
